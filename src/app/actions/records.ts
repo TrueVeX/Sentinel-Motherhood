@@ -193,6 +193,30 @@ export async function adminSetRole(userId: string, role: Role) {
   revalidatePath("/admin");
 }
 
+/** Removes members' accounts and their private records. An admin can't remove themselves here. */
+async function removeMembers(ids: string[]) {
+  for (const id of ids) {
+    await deleteUserRecords(id);
+    await deleteNotificationsFor(id);
+    await deleteUser(id); // also signs them out everywhere
+  }
+}
+
+export async function adminRemoveUser(userId: string) {
+  const admin = await requireRole("admin");
+  if (userId === admin.id) return;
+  await removeMembers([userId]);
+  revalidatePath("/admin");
+}
+
+export async function adminRemoveAllOthers() {
+  const admin = await requireRole("admin");
+  const others = (await listUsers()).filter((u) => u.id !== admin.id).map((u) => u.id);
+  await removeMembers(others);
+  revalidatePath("/admin");
+  return others.length;
+}
+
 export async function adminDeleteMessage(id: string) {
   await requireRole("admin");
   await deleteContactMessage(id);

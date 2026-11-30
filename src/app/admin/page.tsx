@@ -2,7 +2,7 @@ import { listUsers, requireRole } from "@/lib/auth";
 import { listContactMessages, listPosts } from "@/lib/records";
 import { read } from "@/lib/store";
 import PageHead from "../PageHead";
-import { DeleteMessageButton, ResetButton, RoleSelect } from "./AdminControls";
+import { DeleteMessageButton, RemoveAllOthersButton, RemoveUserButton, ResetButton, RoleSelect } from "./AdminControls";
 
 export default async function AdminPage() {
   const admin = await requireRole("admin");
@@ -34,7 +34,7 @@ export default async function AdminPage() {
         <h2 className="block-title">Members</h2>
         <div className="table-wrap">
           <table className="admin-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Journey</th><th>Joined</th><th>Role</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Journey</th><th>Joined</th><th>Role</th><th></th></tr></thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
@@ -43,10 +43,14 @@ export default async function AdminPage() {
                   <td>{u.journey ?? "–"}</td>
                   <td>{new Date(u.createdAt).toLocaleDateString()}</td>
                   <td>{u.id === admin.id ? "admin (you)" : <RoleSelect userId={u.id} role={u.role} />}</td>
+                  <td>{u.id !== admin.id && <RemoveUserButton userId={u.id} name={u.name} />}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="form-buttons start">
+          <RemoveAllOthersButton count={users.length - 1} />
         </div>
 
         <h2 className="block-title">Contact messages</h2>

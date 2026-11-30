@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import type { Role } from "@/lib/auth";
-import { adminDeleteMessage, adminReset, adminSetRole } from "../actions/records";
+import { adminDeleteMessage, adminRemoveAllOthers, adminRemoveUser, adminReset, adminSetRole } from "../actions/records";
 
 export function RoleSelect({ userId, role }: { userId: string; role: Role }) {
   const [pending, start] = useTransition();
@@ -44,6 +44,45 @@ export function ResetButton({ what }: { what: "poll" | "stats" }) {
       }}
     >
       {pending ? "Resetting…" : `Reset ${what === "poll" ? "poll" : "stats"}`}
+    </button>
+  );
+}
+
+export function RemoveUserButton({ userId, name }: { userId: string; name: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      className="post-delete"
+      disabled={pending}
+      onClick={() => {
+        if (window.confirm(`Remove ${name}'s account and their journal, appointments and notifications? This can't be undone.`)) {
+          start(() => adminRemoveUser(userId));
+        }
+      }}
+    >
+      {pending ? "Removing…" : "Remove"}
+    </button>
+  );
+}
+
+export function RemoveAllOthersButton({ count }: { count: number }) {
+  const [pending, start] = useTransition();
+  if (!count) return null;
+  return (
+    <button
+      type="button"
+      className="danger-button"
+      disabled={pending}
+      onClick={() => {
+        if (window.confirm(`Remove all ${count} other member accounts and keep only yours? This can't be undone.`)) {
+          start(async () => {
+            await adminRemoveAllOthers();
+          });
+        }
+      }}
+    >
+      {pending ? "Removing…" : `Remove all ${count} other members`}
     </button>
   );
 }
